@@ -1,0 +1,7 @@
+httpx
+beautifulsoup4
+huggingface_hub
+safetensors
+tokenizers
+transformers
+accelerate
