@@ -32,7 +32,7 @@ RUN python3 -c "import torch, transformers, accelerate, httpx, bs4, jinja2; prin
 # Bake compact instruction model into /models/model and purge download caches in the same layer.
 ARG MODEL_ID=Qwen/Qwen2.5-3B-Instruct
 RUN mkdir -p /models/model /app/output && \
-    python3 -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='${MODEL_ID}', local_dir='/models/model', ignore_patterns=['*.msgpack', '*.h5', '*.ot', '*.onnx'])" && \
+    HF_HUB_DISABLE_XET=1 python3 -c "import os, pathlib, threading; from huggingface_hub import snapshot_download; stop=threading.Event(); log=lambda: [print(f'[model-dl] {sum(p.stat().st_size for p in pathlib.Path(\"/models/model\").rglob(\"*\") if p.is_file())/1e9:.2f} GB', flush=True) for _ in iter(lambda: stop.wait(15), True)]; t=threading.Thread(target=log, daemon=True); t.start(); snapshot_download(repo_id='${MODEL_ID}', local_dir='/models/model', max_workers=2, ignore_patterns=['*.msgpack', '*.h5', '*.ot', '*.onnx']); stop.set()" && \
     rm -rf /root/.cache/huggingface /models/model/.cache
 
 # Enforce 100% offline execution at evaluation time.
